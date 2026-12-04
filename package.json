@@ -1,0 +1,14 @@
+{
+  "name": "qureo-personal-probe",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "probe": "node probe.js",
+    "convert-db": "node convert-db.js",
+    "solve": "node solver.js"
+  },
+  "dependencies": {
+    "playwright": "^1.55.0"
+  }
+}
