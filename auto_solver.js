@@ -167,20 +167,20 @@ export async function runAutoSolver(data, solverScripts) {
 
     } else {
       console.log('[AutoSolver] الانتقال إلى me-portal.qureo.education/login...');
-      await page.goto('https://me-portal.qureo.education/login', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.goto('https://me-portal.qureo.education/login', { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.waitForTimeout(1500);
 
       const hasStudentId = await page.locator('#student_id').count();
       if (!hasStudentId) {
         console.log('[AutoSolver] البحث عن زر الدخول في البوابة...');
-        const secondaryBtn = await page.waitForSelector('.portal-selection-button-secondary, button:has-text("Learning Login"), button:has-text("تسجيل الدخول")', { timeout: 8000 }).catch(() => null);
+        const secondaryBtn = await page.waitForSelector('.portal-selection-button-secondary, button:has-text("Learning Login"), button:has-text("تسجيل الدخول")', { timeout: 25000 }).catch(() => null);
         if (secondaryBtn) {
           await secondaryBtn.click().catch(() => {});
           await page.waitForTimeout(1500);
         }
       }
 
-      const inputSelector = await page.waitForSelector('#student_id', { timeout: 15000 }).catch(() => null);
+      const inputSelector = await page.waitForSelector('#student_id', { timeout: 45000 }).catch(() => null);
       if (!inputSelector) {
         throw new Error('تعذر الوصول لنموذج تسجيل الدخول في المنصة');
       }
