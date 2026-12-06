@@ -182,6 +182,9 @@ export async function runAutoSolver(data, solverScripts) {
 
       const inputSelector = await page.waitForSelector('#student_id', { timeout: 45000 }).catch(() => null);
       if (!inputSelector) {
+        console.log('DBG URL:', page.url());
+        console.log('DBG TITLE:', await page.title().catch(() => ''));
+        console.log('DBG TEXT:', (await page.evaluate(() => document.body ? document.body.innerText : '').catch(() => '')).slice(0, 600).replace(/\n/g, ' | '));
         throw new Error('تعذر الوصول لنموذج تسجيل الدخول في المنصة');
       }
 
