@@ -124,14 +124,18 @@ export async function runAutoSolver(data, solverScripts) {
 
     browser = await chromium.launch({
       headless: true,
+      args: ['--disable-blink-features=AutomationControlled', '--no-sandbox', '--disable-dev-shm-usage'],
       executablePath: systemChromium,
       args: []
     });
 
     const context = await browser.newContext({
+      locale: 'ar-EG',
+      timezoneId: 'Africa/Cairo',
       bypassCSP: true,
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
     });
+    await context.addInitScript(() => { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); });
 
     let page = await context.newPage();
     page.on('dialog', async d => {
@@ -182,10 +186,12 @@ export async function runAutoSolver(data, solverScripts) {
         }
       }
 
-      const inputSelector = await page.waitForSelector('#student_id', { timeout: 45000 }).catch(() => null);
+      const inputSelector = await page.waitForSelector('#student_id, input[name="student_id"], input[name="login_id"], input[type="text"]', { timeout: 45000 }).catch(() => null);
       if (!inputSelector) {
         console.log('DBG URL:', page.url());
         console.log('DBG TITLE:', await page.title().catch(() => ''));
+        console.log('DBG HTML:', (await page.content().catch(() => '')).slice(0, 800).replace(/\n/g, ' '));
+        console.log('DBG UA:', await page.evaluate(() => navigator.userAgent + ' | webdriver=' + navigator.webdriver).catch(() => ''));
         console.log('DBG TEXT:', (await page.evaluate(() => document.body ? document.body.innerText : '').catch(() => '')).slice(0, 600).replace(/\n/g, ' | '));
         throw new Error('تعذر الوصول لنموذج تسجيل الدخول في المنصة');
       }
