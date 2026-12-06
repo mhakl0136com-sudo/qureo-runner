@@ -171,7 +171,11 @@ export async function runAutoSolver(data, solverScripts) {
 
     } else {
       console.log('[AutoSolver] الانتقال إلى me-portal.qureo.education/login...');
-      await page.goto('https://me-portal.qureo.education/login', { waitUntil: 'domcontentloaded', timeout: 60000 });
+      page.on('pageerror', e => console.log('DBG PAGEERROR:', String(e).slice(0, 300)));
+      page.on('requestfailed', r => console.log('DBG REQFAIL:', r.url().slice(0, 120), (r.failure() || {}).errorText));
+      page.on('console', m => { if (m.type() === 'error') console.log('DBG CONSOLE:', m.text().slice(0, 200)); });
+      await page.goto('https://me-portal.qureo.education/login', { waitUntil: 'load', timeout: 60000 });
+      await page.waitForSelector('button, a, input', { timeout: 30000 }).catch(() => console.log('DBG: nothing rendered after 30s'));
       await page.waitForTimeout(1500);
 
       await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
