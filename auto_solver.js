@@ -170,10 +170,12 @@ export async function runAutoSolver(data, solverScripts) {
       await page.goto('https://me-portal.qureo.education/login', { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.waitForTimeout(1500);
 
-      const hasStudentId = await page.locator('#student_id').count();
+      await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(3000);
+    const hasStudentId = await page.locator('#student_id').count();
       if (!hasStudentId) {
         console.log('[AutoSolver] البحث عن زر الدخول في البوابة...');
-        const secondaryBtn = await page.waitForSelector('.portal-selection-button-secondary, button:has-text("Learning Login"), button:has-text("تسجيل الدخول")', { timeout: 25000 }).catch(() => null);
+        const secondaryBtn = await page.waitForSelector('.portal-selection-button-secondary, button:has-text("Learning Login"), button:has-text("انتقل"), a:has-text("Learning Login"), a:has-text("انتقل"), [role=button]:has-text("Learning Login")', { timeout: 25000 }).catch(() => null);
         if (secondaryBtn) {
           await secondaryBtn.click().catch(() => {});
           await page.waitForTimeout(1500);
